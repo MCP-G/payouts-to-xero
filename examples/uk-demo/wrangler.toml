@@ -1,0 +1,56 @@
+# Example Cloudflare Worker settings for Payouts to Xero. Copy this folder, then fill in your own values.
+# Nothing here is secret: the secrets are set with `wrangler secret put` (listed at the bottom).
+
+name = "payouts-demo"
+main = "index.ts"
+compatibility_date = "2025-04-01"
+
+[triggers]
+# Once a day at 06:00 UTC.
+crons = ["0 6 * * *"]
+
+[vars]
+# Your store's myshopify subdomain, without ".myshopify.com".
+SHOPIFY_SHOP = ""
+# "dry-run" writes only a report; "live" creates Xero DRAFTS, and is refused while your mapping is a draft.
+MODE = "dry-run"
+# Nothing before this payout date is ever read or posted. Set it to the day after your last hand or A2X entry.
+SINCE = "2027-01-01"
+# "code" (a standard Xero app, approved once at /xero/connect) or "client_credentials" (a Xero custom connection).
+XERO_AUTH = "code"
+# Your Xero organisation's tenant id. With "code", leave it empty at first: approving at /xero/connect shows it.
+XERO_TENANT_ID = ""
+# Copy these from your Xero app's settings. "code" also needs offline_access.
+XERO_SCOPES = ""
+# Your Worker's https:// address, with no trailing slash. Filled in after the first deploy.
+SELF_URL = ""
+# eBay: "yes" only after your eBay app is set up and you have approved at /ebay/connect.
+EBAY_ENABLED = "no"
+# Your eBay app's RuName (eBay developer portal > User Tokens); its accept URL must be <SELF_URL>/ebay/callback.
+EBAY_RUNAME = ""
+# eBay's marketplace id, sent on every Finances call. EBAY_GB is ebay.co.uk.
+EBAY_MARKETPLACE = "EBAY_GB"
+# Amazon: "yes" only after your private SP-API app is self-authorised and its three secrets are set.
+AMAZON_ENABLED = "no"
+
+# KV: sign-in tokens, one-time approval states and the last run report.
+[[kv_namespaces]]
+binding = "STATE"
+# id = "<from: npx wrangler kv namespace create payouts-state>"
+
+# D1: the ledger of what has been posted.
+[[d1_databases]]
+binding = "DB"
+database_name = "payouts"
+# database_id = "<from: npx wrangler d1 create payouts>"
+migrations_dir = "../../migrations"
+
+# Secrets are NOT defined here. Set them with `npx wrangler secret put <NAME>`:
+#   CONNECT_PASSWORD                           (make one up, 16+ characters: the connect pages ask for it)
+#   SHOPIFY_CLIENT_ID, SHOPIFY_CLIENT_SECRET   (your Shopify app)
+#   XERO_CLIENT_ID, XERO_CLIENT_SECRET         (your Xero app or custom connection)
+#   EBAY_CLIENT_ID, EBAY_CLIENT_SECRET         (your eBay production keyset, if you use eBay)
+#   AMAZON_CLIENT_ID, AMAZON_CLIENT_SECRET, AMAZON_REFRESH_TOKEN   (your private SP-API app, if you use Amazon)
+
+[observability]
+enabled = true

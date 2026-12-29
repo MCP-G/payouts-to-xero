@@ -1,0 +1,10 @@
+node_modules/
+.wrangler/
+dist/
+# Secrets never go in git: local Worker secrets and any env files.
+.dev.vars
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
